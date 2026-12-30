@@ -3,13 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>軸受図書館 (才富) - 軸受の製葯</title>
+    <title>軸受図書館 (才富) - 軸承規格與庫存速查</title>
     
     <!-- PWA / iOS 支援設定 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="軸受図書館">
     <link rel="apple-touch-icon" href="https://via.placeholder.com/192/002B49/FFFFFF?text=BEARING">
+
+    <!-- GA4 數據追蹤（請將 G-XXXXXXXXXX 換成你的 GA4 評估 ID 後取消註解）
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
+    -->
 
     <style>
         :root {
@@ -38,9 +48,9 @@
         .search-btn { background-color: var(--skf-red); color: white; border: none; padding: 0 22px; cursor: pointer; font-weight: bold; }
 
         /* 尺寸提示與客服代查快捷列 */
-        .search-hint-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
+        .search-hint-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--text-secondary); gap: 8px; }
         .hint-text { color: #f3e5ab; font-weight: 500; }
-        .agent-link-btn { background: rgba(97, 176, 255, 0.15); color: #61b0ff; border: 1px solid rgba(97, 176, 255, 0.3); padding: 4px 10px; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 12px; font-weight: bold; }
+        .agent-link-btn { background: rgba(97, 176, 255, 0.15); color: #61b0ff; border: 1px solid rgba(97, 176, 255, 0.3); padding: 4px 10px; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 12px; font-weight: bold; white-space: nowrap; }
         .agent-link-btn:hover { background: #61b0ff; color: #111; }
 
         /* Auto-complete 下拉清單 */
@@ -54,26 +64,61 @@
         .tag { background-color: #111; color: var(--text-secondary); padding: 6px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid var(--border-color); white-space: nowrap; transition: 0.2s; }
         .tag.active { background-color: var(--skf-dark-blue); color: #fff; border-color: var(--skf-red); }
 
-        .filter-controls { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .filter-controls { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
         .checkbox-label { display: flex; align-items: center; cursor: pointer; font-size: 13px; }
-        .checkbox-label input { accent-color: var(--skf-red); width: 16px; height: 16px; margin-right: 8px; }
+        .checkbox-label input { accent-color: var(--skf-red); width: 16px; height: 16px; margin-right: 6px; }
 
         .table-card { background-color: var(--card-bg); border-radius: 6px; border: 1px solid var(--border-color); overflow: hidden; }
         .result-table { width: 100%; border-collapse: collapse; }
-        .result-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
+        .result-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); font-size: 14px; vertical-align: middle; }
+        
+        /* 查無結果引導區塊 */
+        .empty-state { text-align: center; padding: 36px 16px; background: var(--card-bg); }
+        .empty-state-icon { font-size: 36px; margin-bottom: 8px; }
+        .empty-state h3 { margin: 0 0 8px 0; color: #fff; font-size: 16px; }
+        .empty-state p { margin: 0 0 18px 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+        .empty-line-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #06C755; color: #fff; padding: 12px 24px; border-radius: 6px; border: none; font-size: 15px; font-weight: bold; cursor: pointer; text-decoration: none; }
+
+        /* 品牌小標籤專用樣式 */
+        .brand-badge-cell { width: 56px; text-align: center; padding-right: 2px !important; }
+        .brand-badge { 
+            display: inline-block; 
+            font-size: 11px; 
+            font-weight: 800; 
+            padding: 3px 6px; 
+            border-radius: 4px; 
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 46px;
+        }
+
+        /* 各大廠牌經典專屬識別色 */
+        .brand-skf    { background-color: #002B49; color: #fff; border: 1px solid #005691; }
+        .brand-nsk    { background-color: #E31B23; color: #fff; border: 1px solid #ff4d53; }
+        .brand-ntn    { background-color: #0072CE; color: #fff; border: 1px solid #3399ff; }
+        .brand-fag    { background-color: #8B0000; color: #fff; border: 1px solid #c00000; }
+        .brand-koyo   { background-color: #E60012; color: #fff; border: 1px solid #ff4d53; }
+        .brand-nachi  { background-color: #C71585; color: #fff; border: 1px solid #ff4da6; }
+        .brand-timken { background-color: #FF8200; color: #111; border: 1px solid #ffa333; }
+        .brand-asahi  { background-color: #008559; color: #fff; border: 1px solid #00b377; }
+        .brand-iko    { background-color: #004B87; color: #fff; border: 1px solid #0074d9; }
+        .brand-nmb    { background-color: #003366; color: #fff; border: 1px solid #2962ff; }
+        .brand-ezo    { background-color: #3b5998; color: #fff; border: 1px solid #5b7bd5; }
+        .brand-other  { background-color: #2c3240; color: #9aa0a6; border: 1px solid #434c5e; }
         
         .td-partno { font-weight: bold; color: #61b0ff; cursor: pointer; }
         .td-partno:hover { text-decoration: underline; }
+        .td-desc { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
         
         .stock-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; border: 1px solid; min-width: 28px; text-align: center; }
         .stock-zero { background-color: rgba(227, 27, 35, 0.15); color: var(--skf-red); border-color: rgba(227, 27, 35, 0.3); }
         .stock-ok { background-color: rgba(0, 150, 0, 0.15); color: #4cd964; border-color: rgba(76, 217, 100, 0.3); }
 
-        /* 列表快速加入購物車按鈕 (+) */
         .add-row-cart-btn { background: #111; color: #4cd964; border: 1px solid #4cd964; width: 28px; height: 28px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; margin-left: 6px; }
         .add-row-cart-btn:hover { background: #4cd964; color: #000; }
 
-        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4cd964; color: #000; padding: 10px 20px; border-radius: 20px; font-weight: bold; z-index: 9999; animation: fadeInOut 2s forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.5); font-size: 13px; }
+        .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #4cd964; color: #000; padding: 10px 20px; border-radius: 20px; font-weight: bold; z-index: 9999; animation: fadeInOut 2s forwards; box-shadow: 0 4px 12px rgba(0,0,0,0.5); font-size: 13px; white-space: nowrap; }
         @keyframes fadeInOut { 0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
 
         /* 底部導航欄 */
@@ -92,24 +137,35 @@
         .price-header-title { font-size: 16px; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 8px; }
         .price-close-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; }
 
-        /* 最新消息樣式卡片 */
-        .news-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
-        .news-badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: bold; margin-bottom: 8px; }
-        .badge-ai { background: rgba(97, 176, 255, 0.2); color: #61b0ff; border: 1px solid rgba(97, 176, 255, 0.4); }
-        .badge-update { background: rgba(227, 27, 35, 0.2); color: var(--skf-red); border: 1px solid rgba(227, 27, 35, 0.4); }
+        /* 代號速查表格樣式 */
+        .spec-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+        .spec-title { font-size: 14px; font-weight: bold; color: #f3e5ab; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        .spec-table th { background: #151921; color: var(--text-secondary); padding: 8px; border: 1px solid var(--border-color); font-weight: normal; }
+        .spec-table td { padding: 8px; border: 1px solid var(--border-color); }
+
+        /* 傳照與急件樣式 */
+        .urgent-callout { background: linear-gradient(135deg, rgba(227,27,35,0.15) 0%, rgba(0,43,73,0.3) 100%); border: 1px solid var(--skf-red); border-radius: 8px; padding: 16px; margin-bottom: 15px; }
+        .urgent-btn { background: #06C755; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; font-size: 15px; width: 100%; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; margin-top: 10px; }
 
         /* 購物車內容樣式 */
         .cart-content-area { padding: 15px; overflow-y: auto; flex-grow: 1; }
-        .cart-item-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .cart-item-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .cart-item-info h4 { margin: 0 0 4px 0; font-size: 15px; color: #61b0ff; }
         .cart-item-info p { margin: 0; font-size: 12px; color: var(--text-secondary); }
-        .cart-item-controls { display: flex; align-items: center; gap: 10px; }
+        .cart-item-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
         .qty-btn { background: #111; color: white; border: 1px solid var(--border-color); width: 28px; height: 28px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .qty-input { width: 40px; text-align: center; background: #111; border: 1px solid var(--border-color); color: white; border-radius: 4px; padding: 4px; font-size: 14px; }
+        .qty-input { width: 38px; text-align: center; background: #111; border: 1px solid var(--border-color); color: white; border-radius: 4px; padding: 4px; font-size: 14px; }
         .cart-delete-btn { background: rgba(227,27,35,0.2); color: var(--skf-red); border: 1px solid rgba(227,27,35,0.4); padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+
+        /* 詢價車表單區 */
+        .cart-extra-fields { padding: 12px 15px; background: #1b2028; border-top: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+        .cart-extra-fields label { font-size: 12px; color: #f3e5ab; font-weight: bold; }
+        .cart-extra-select, .cart-extra-input { width: 100%; background: #111; color: #fff; border: 1px solid var(--border-color); border-radius: 6px; padding: 9px 10px; font-size: 13px; outline: none; }
+        .cart-extra-select:focus, .cart-extra-input:focus { border-color: #61b0ff; }
         
-        .cart-footer-bar { padding: 15px; background: var(--card-bg); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
-        .checkout-btn { background: var(--skf-red); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; width: 100%; }
+        .cart-footer-bar { padding: 14px 15px; background: var(--card-bg); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .checkout-btn { background: var(--skf-red); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; font-size: 15px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -124,14 +180,14 @@
 <div class="container" id="mainContainer">
     <div class="search-section">
         <div class="search-bar">
-            <input type="text" id="searchInput" class="search-input" placeholder="輸入軸承型號、尺寸 (d*D*B) 或品名..." oninput="handleInput()" autocomplete="off" disabled>
-            <button class="search-btn" onclick="handleSearch()">搜尋</button>
+            <input type="text" id="searchInput" class="search-input" placeholder="輸入軸承型號、尺寸 (d*D*H) 或品名..." oninput="handleInput()" autocomplete="off" disabled>
+            <button class="search-btn" onclick="handleSearch(true)">搜尋</button>
             <div id="autocompleteList" class="autocomplete-list"></div>
         </div>
 
         <!-- 尺寸提示與客服代查快捷列 -->
         <div class="search-hint-bar">
-            <span class="hint-text">💡 提示：輸入 d*D*H (如 41*63*18) 可快速比對尺寸</span>
+            <span class="hint-text">💡 支援 41*63*18、41x63x18 或空格分隔（誤差 ±0.5mm）</span>
             <a href="javascript:void(0)" class="agent-link-btn" onclick="contactAgentForSearch()">轉客服代查 💬</a>
         </div>
         
@@ -152,7 +208,7 @@
         
         <div class="filter-controls">
             <label class="checkbox-label"><input type="checkbox" id="inStockOnly" onchange="handleSearch()"> 僅顯示有現貨</label>
-            <span style="font-size: 12px; color: var(--text-secondary);">點擊型號複製 | 點擊 [+] 加入購物車</span>
+            <span style="font-size: 12px; color: var(--text-secondary);">點擊型號複製 | 點擊 [+] 加入詢價</span>
         </div>
     </div>
     <div id="loading" style="text-align:center; padding:15px; font-size:13px; color:var(--text-secondary);">正在連線資料庫...</div>
@@ -167,43 +223,100 @@
     </button>
     <button class="footer-item" onclick="footerNav('cart', this)">
         <svg class="footer-icon" viewBox="0 0 1024 1024"><path d="M832 341.333333H725.333333V256a213.333333 213.333333 0 0 0-426.666666 0v85.333333H192a85.333333 85.333333 0 0 0-85.333333 85.333334l42.666666 469.333333a85.333333 85.333333 0 0 0 85.333334 76.8h597.333333a85.333333 85.333333 0 0 0 85.333333-76.8l42.666667-469.333333A85.333333 85.333333 0 0 0 832 341.333333z" fill="currentColor"></path></svg>
-        購物車
+        詢價車
         <span class="cart-badge-count" id="cartBadgeCount">0</span>
     </button>
-    <button class="footer-item" onclick="footerNav('news', this)">
-        <svg class="footer-icon" viewBox="0 0 1024 1024"><path d="M896 128H128a64 64 0 0 0-64 64v640a64 64 0 0 0 64 64h768a64 64 0 0 0 64-64V192a64 64 0 0 0-64-64z m-64 640H192V256h640zM256 320h384v64H256z m0 128h512v64H256z m0 128h512v64H256z m0 128h320v64H256z"/></svg>
-        最新消息
+    <button class="footer-item" onclick="footerNav('suffixModal', this)">
+        <svg class="footer-icon" viewBox="0 0 1024 1024"><path d="M128 192h768v128H128z m0 256h768v128H128z m0 256h512v128H128z"/></svg>
+        廠牌字尾
     </button>
-    <button class="footer-item" onclick="footerNav('profile', this)">
-        <svg class="footer-icon" viewBox="0 0 1024 1024"><path d="M512 512a192 192 0 1 0-192-192 192 192 0 0 0 192 192zm0 96c-128 0-384 64-384 192v64h768v-64c0-128-256-192-384-192z"/></svg>
-        個人資訊
+    <button class="footer-item" onclick="footerNav('urgentModal', this)">
+        <svg class="footer-icon" viewBox="0 0 1024 1024"><path d="M864 224H704l-64-64H384l-64 64H160C107 224 64 267 64 320v448c0 53 43 96 96 96h704c53 0 96-43 96-96V320c0-53-43-96-96-96zM512 704c-88.4 0-160-71.6-160-160s71.6-160 160-160 160 71.6 160 160-71.6 160-160 160z"/></svg>
+        傳照急件
     </button>
 </footer>
 
-<!-- 最新消息彈窗 -->
-<div class="modal-overlay" id="newsModal" onclick="closeModal(event, 'newsModal')">
+<!-- 廠牌字尾對照表彈窗 -->
+<div class="modal-overlay" id="suffixModal" onclick="closeModal(event, 'suffixModal')">
     <div class="price-modal-container">
         <div class="price-header">
-            <div class="price-header-title">📢 每週動態與 AI 工業話題</div>
-            <button class="price-close-btn" onclick="toggleModal('newsModal', false)">✕</button>
+            <div class="price-header-title">🔍 軸承廠牌字尾 & 規格速查</div>
+            <button class="price-close-btn" onclick="toggleModal('suffixModal', false)">✕</button>
         </div>
         <div style="padding: 16px; overflow-y: auto;">
-            <div class="news-card">
-                <span class="news-badge badge-ai">🤖 AI 工業前沿</span>
-                <h4 style="margin: 0 0 8px 0; color: #61b0ff; font-size: 15px;">AI 視覺與多模態大模型如何加速非標軸承辨識？</h4>
-                <p style="margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-                    以往工廠維修現場遇到無鋼印、磨損嚴重的止推或滾針軸承，需要耗費大量時間測量內徑、外徑與厚度。目前結合高精確度影像與幾何參數大語言模型，輸入規格數字（例如：41*63*18）即可自動比對跨廠牌替代型號，大幅縮短停機待料時間。
-                </p>
-                <div style="margin-top: 10px; font-size: 11px; color: #7f8691;">發布週期：2026年9月第1週</div>
+            <div class="spec-card">
+                <div class="spec-title">🛡️ 密封防塵蓋對照表 (最常混淆)</div>
+                <table class="spec-table">
+                    <thead>
+                        <tr><th>類型</th><th>SKF</th><th>NSK</th><th>NTN</th><th>KOYO / FAG</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>雙面鐵蓋</td><td style="color:#61b0ff;">2Z</td><td>ZZ</td><td>ZZ</td><td>ZZ / 2Z</td></tr>
+                        <tr><td>接觸橡膠</td><td style="color:#61b0ff;">2RS1</td><td>DDU</td><td>LLU</td><td>2RS / 2RSR</td></tr>
+                        <tr><td>非接觸橡膠</td><td style="color:#61b0ff;">2RZ</td><td>VV</td><td>LLB</td><td>2RU / 2RSD</td></tr>
+                    </tbody>
+                </table>
             </div>
 
-            <div class="news-card">
-                <span class="news-badge badge-update">📦 庫存動態更新</span>
-                <h4 style="margin: 0 0 8px 0; color: #f3e5ab; font-size: 15px;">本週進口現貨抵港：NACHI / JBS / NTN 特殊規格</h4>
-                <p style="margin: 0; font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-                    包含止推軸承、特殊英制系列以及重載軸承座系列現貨已更新入庫。若庫存數量顯示為 0 或查無特定字尾，可直接使用「客服代查」洽詢保稅庫或原廠期貨配額。
+            <div class="spec-card">
+                <div class="spec-title">⚙️ 內部游隙代號 (Clearance)</div>
+                <table class="spec-table">
+                    <thead>
+                        <tr><th>代號</th><th>意義與常用場合</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><b>C2</b></td><td>游隙小於標準（高精度、低震動主軸）</td></tr>
+                        <tr><td><b>標準 (CN)</b></td><td>一般標準游隙，通常型號上不標示</td></tr>
+                        <tr><td><b style="color:#4cd964;">C3</b></td><td>大於標準，<b>台灣馬達、高溫、高轉速最常用規格</b></td></tr>
+                        <tr><td><b>C4</b></td><td>高溫熱膨脹重負載專用（如鋼廠、烘乾滾筒）</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="spec-card">
+                <div class="spec-title">🧱 保持架材質代號</div>
+                <p style="font-size: 12px; color: var(--text-secondary); margin: 0 0 6px 0;">無標示通常為標準沖壓鋼板保持架</p>
+                <table class="spec-table">
+                    <tbody>
+                        <tr><td style="width:35%;"><b>M / MA / MB</b></td><td>黃銅保持架（重載、衝擊震動環境適用）</td></tr>
+                        <tr><td><b>TN9 / TVH / TNG</b></td><td>工程塑膠 / 強化尼龍（運轉安靜、輕量化）</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 傳照代查與門市取貨彈窗 -->
+<div class="modal-overlay" id="urgentModal" onclick="closeModal(event, 'urgentModal')">
+    <div class="price-modal-container">
+        <div class="price-header">
+            <div class="price-header-title">📸 拍照代查 / 門市取貨</div>
+            <button class="price-close-btn" onclick="toggleModal('urgentModal', false)">✕</button>
+        </div>
+        <div style="padding: 16px; overflow-y: auto;">
+            <div class="urgent-callout">
+                <h4 style="margin: 0 0 6px 0; color: #fff; font-size: 15px;">鋼印磨損？不知道型號？</h4>
+                <p style="margin: 0; font-size: 13px; color: #cbd5e1; line-height: 1.5;">
+                    請用卡尺量測「內徑*外徑*厚度」，或直接將損壞軸承拍照，一鍵送至 LINE 客服，專人立即為您比對替代品與庫存！
                 </p>
-                <div style="margin-top: 10px; font-size: 11px; color: #7f8691;">更新頻率：每週定期校對</div>
+                <button class="urgent-btn" onclick="launchPhotoInquiry('urgent_modal')">
+                    💬 立即拍照 / 傳圖給專人查詢
+                </button>
+            </div>
+
+            <div style="background: var(--card-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+                <p style="margin: 0 0 8px 0; font-weight: bold; color: #61b0ff; font-size: 15px;">🏢 才富軸承行 (高雄營運處)</p>
+                <p style="margin: 0 0 6px 0; font-size: 13px; color: var(--text-main);">📍 支援高雄及周邊工業區現貨調度、急件叫貨與門市自取。</p>
+                <p style="margin: 0; font-size: 12px; color: var(--text-secondary);">在庫品牌：SKF、FAG、NSK、NTN、KOYO、NACHI、ASAHI、TIMKEN 等各大原廠現貨。</p>
+            </div>
+
+            <div style="background: var(--card-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <p style="margin: 0 0 6px 0; font-weight: bold; color: #f3e5ab; font-size: 13px;">💡 快速查驗技巧</p>
+                <ul style="margin: 0; padding-left: 18px; font-size: 12px; color: var(--text-secondary); line-height: 1.6;">
+                    <li>拍軸承兩側端面，通常可看到細微刻印字樣。</li>
+                    <li>若鋼印已平，請附上：軸心直徑、外殼安裝孔徑、軸承厚度。</li>
+                </ul>
             </div>
         </div>
     </div>
@@ -213,38 +326,23 @@
 <div class="modal-overlay" id="cartModal" onclick="closeModal(event, 'cartModal')">
     <div class="price-modal-container">
         <div class="price-header">
-            <div class="price-header-title">🛒 已選購清單 / 購物車</div>
+            <div class="price-header-title">🛒 已選購清單 / 詢價單</div>
             <button class="price-close-btn" onclick="toggleModal('cartModal', false)">✕</button>
         </div>
         <div class="cart-content-area" id="cartContentArea"></div>
+        <!-- 新增：急迫度與備註欄位 -->
+        <div class="cart-extra-fields">
+            <label for="inquiryUrgency">急迫度 / 取貨方式</label>
+            <select id="inquiryUrgency" class="cart-extra-select">
+                <option value="一般報價（確認交期與價格）">一般報價（確認交期與價格）</option>
+                <option value="急件 - 今日高雄自取">急件 - 今日高雄自取</option>
+                <option value="急件 - 當日宅配 / 貨運">急件 - 當日宅配 / 貨運</option>
+            </select>
+            <input type="text" id="inquiryNote" class="cart-extra-input" placeholder="備註（選填：公司名稱、聯絡電話或統編）">
+        </div>
         <div class="cart-footer-bar" id="cartFooterBar">
             <div style="font-size: 14px; font-weight: bold;">品項總計：<span id="cartTotalSummary" style="color: #4cd964; font-size: 16px;">0 項</span></div>
             <button class="checkout-btn" onclick="checkoutOrder()" style="width: auto; padding: 10px 25px;">送出詢價訂單</button>
-        </div>
-    </div>
-</div>
-
-<!-- 個人資訊彈窗 -->
-<div class="modal-overlay" id="profileModal" onclick="closeModal(event, 'profileModal')">
-    <div class="price-modal-container">
-        <div class="price-header">
-            <div class="price-header-title">👤 個人資訊與設定</div>
-            <button class="price-close-btn" onclick="toggleModal('profileModal', false)">✕</button>
-        </div>
-        <div style="padding: 20px; overflow-y: auto;">
-            <div style="background: var(--card-bg); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 15px;">
-                <p style="margin: 0 0 8px 0; font-weight: bold; color: #61b0ff; font-size: 16px;">服務機構：才富軸承行</p>
-                <p style="margin: 0 0 6px 0; font-size: 14px; color: var(--text-main);">營運中心：高雄營運中心</p>
-                <p style="margin: 0; font-size: 13px; color: var(--text-secondary);">系統功能：庫存查詢、尺寸規格比對、LINE 即時線上詢價</p>
-            </div>
-            <div style="background: var(--card-bg); padding: 18px; border-radius: 8px; border: 1px solid var(--border-color);">
-                <p style="margin: 0 0 10px 0; font-weight: bold; color: #f3e5ab; font-size: 15px;">💡 操作提示</p>
-                <ul style="margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-secondary); line-height: 1.6;">
-                    <li>點擊型號名稱可快速複製到剪貼簿。</li>
-                    <li>點擊列表右側的「+」按鈕即可加入詢價清單。</li>
-                    <li>支援尺寸輸入（如 41*63*18 或 31.7*53*18）查詢對應品項。</li>
-                </ul>
-            </div>
         </div>
     </div>
 </div>
@@ -255,15 +353,64 @@
     // ==========================================
     const LINE_OA_ID = "@oel5184g"; 
     const GAS_URL = "https://script.google.com/macros/s/AKfycbzvSBMBHs9M3CKPEw0tfaOxPA58pSDgVAlN5cGHRFdPz2MW7kHB1KHJGYiYWOnX62mw/exec";
-
-    let allData = [];
-    let cart = []; // 購物車陣列
-
-    // ==========================================
-    // 🗄️ 跨平台本機快取核心 (雙重相容保護)
-    // ==========================================
     const CACHE_KEY = "TFB_BEARING_LOCAL_DATA";
 
+    let allData = [];
+    let cart = [];
+
+    // ==========================================
+    // 📊 GA4 事件追蹤工具
+    // ==========================================
+    function trackEvent(eventName, params = {}) {
+        if (typeof gtag === 'function') {
+            gtag('event', eventName, params);
+        }
+    }
+
+    // ==========================================
+    // 🛡️ 安全跳脫字串工具（避免單引號破壞 HTML 事件）
+    // ==========================================
+    function escAttr(str) {
+        return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // 📏 尺寸解析與 ±0.5mm 模糊比對核心
+    // ==========================================
+    function parseDimensionQuery(rawInput) {
+        const cleaned = rawInput.trim().replace(/[xX*\/×\s]+/g, ' ');
+        // 必須全部是數字與空格，避免誤判一般型號
+        if (!/^[\d.\s]+$/.test(cleaned)) return null;
+        const parts = cleaned.split(' ').map(Number).filter(n => !isNaN(n) && n > 0);
+        if (parts.length >= 2 && parts.length <= 3) {
+            return { d: parts[0], D: parts[1], H: parts[2] ?? null };
+        }
+        return null;
+    }
+
+    function extractDimsFromText(text) {
+        if (!text) return null;
+        const m = String(text).match(/(\d+(?:\.\d+)?)\s*[*xX×\/]\s*(\d+(?:\.\d+)?)(?:\s*[*xX×\/]\s*(\d+(?:\.\d+)?))?/);
+        if (!m) return null;
+        return {
+            d: parseFloat(m[1]),
+            D: parseFloat(m[2]),
+            H: m[3] ? parseFloat(m[3]) : null
+        };
+    }
+
+    function matchDimensionTolerance(item, queryDim, tolerance = 0.5) {
+        const itemDim = extractDimsFromText(item.d) || extractDimsFromText(item.p);
+        if (!itemDim) return false;
+        const dMatch = Math.abs(itemDim.d - queryDim.d) <= tolerance;
+        const DMatch = Math.abs(itemDim.D - queryDim.D) <= tolerance;
+        const HMatch = queryDim.H === null || itemDim.H === null || Math.abs(itemDim.H - queryDim.H) <= tolerance;
+        return dMatch && DMatch && HMatch;
+    }
+
+    // ==========================================
+    // 🗄️ 跨平台本機快取核心
+    // ==========================================
     function getLocalData() {
         try {
             const raw = localStorage.getItem(CACHE_KEY);
@@ -282,33 +429,51 @@
     }
 
     // ==========================================
-    // ⚡ 核心連線函式 (電腦秒連 + 手機秒開相容版)
+    // 🏷️ 軸承品牌自動辨識與彩色標籤
+    // ==========================================
+    function getBrandBadgeHTML(partNo, desc) {
+        const fullText = ((partNo || '') + ' ' + (desc || '')).toUpperCase();
+
+        if (fullText.includes('SKF')) return `<span class="brand-badge brand-skf">SKF</span>`;
+        if (fullText.includes('NSK')) return `<span class="brand-badge brand-nsk">NSK</span>`;
+        if (fullText.includes('NTN')) return `<span class="brand-badge brand-ntn">NTN</span>`;
+        if (fullText.includes('FAG') || fullText.includes('INA')) return `<span class="brand-badge brand-fag">FAG</span>`;
+        if (fullText.includes('KOYO') || fullText.includes('JTEKT')) return `<span class="brand-badge brand-koyo">KOYO</span>`;
+        if (fullText.includes('NACHI')) return `<span class="brand-badge brand-nachi">NACHI</span>`;
+        if (fullText.includes('TIMKEN')) return `<span class="brand-badge brand-timken">TIMKEN</span>`;
+        if (fullText.includes('ASAHI') || /^UC/i.test((partNo || '').trim())) return `<span class="brand-badge brand-asahi">ASAHI</span>`;
+        if (fullText.includes('IKO')) return `<span class="brand-badge brand-iko">IKO</span>`;
+        if (fullText.includes('NMB')) return `<span class="brand-badge brand-nmb">NMB</span>`;
+        if (fullText.includes('EZO')) return `<span class="brand-badge brand-ezo">EZO</span>`;
+        return `<span class="brand-badge brand-other">現貨</span>`;
+    }
+
+    // ==========================================
+    // ⚡ 核心連線函式
     // ==========================================
     async function initDB() {
         const loadingEl = document.getElementById('loading');
         const searchInput = document.getElementById('searchInput');
 
-        // 1. 若本機已有歷史快取，立即顯示畫面 (0秒瞬開，不需等待連線)
         const cached = getLocalData();
         if (cached && Array.isArray(cached) && cached.length > 0) {
             allData = cached;
             loadingEl.style.display = 'none';
             searchInput.disabled = false;
-            renderTable(allData.slice(0, 20));
+            renderTable(allData.slice(0, 20), '');
         }
 
-        // 2. 向 Google 試算表請求最新庫存 (純原生 fetch，無超時中斷干擾)
         try {
             const res = await fetch(GAS_URL);
             const resData = await res.json();
 
             if (resData && resData.data && resData.data.length > 0) {
                 allData = resData.data;
-                setLocalData(allData); // 默默更新本機快取
+                setLocalData(allData);
 
                 loadingEl.style.display = 'none';
                 searchInput.disabled = false;
-                renderTable(allData.slice(0, 20));
+                renderTable(allData.slice(0, 20), '');
             }
         } catch (err) {
             console.error("連線錯誤：", err);
@@ -324,7 +489,7 @@
     function handleInput() {
         const query = document.getElementById('searchInput').value.trim().toLowerCase();
         const listEl = document.getElementById('autocompleteList');
-        handleSearch();
+        handleSearch(false);
 
         if (!query) {
             listEl.style.display = 'none';
@@ -332,13 +497,13 @@
         }
 
         const matches = allData.filter(item => 
-            item.p.toLowerCase().includes(query) || 
+            (item.p && item.p.toLowerCase().includes(query)) || 
             (item.d && item.d.toLowerCase().includes(query))
         ).slice(0, 5);
 
         if (matches.length > 0) {
             listEl.innerHTML = matches.map(item => `
-                <div class="autocomplete-item" onclick="selectSuggestion('${item.p}')">
+                <div class="autocomplete-item" onclick="selectSuggestion('${escAttr(item.p)}')">
                     <b>${item.p}</b> <span style="color:var(--text-secondary); font-size:12px;">(${item.d || ''})</span>
                 </div>
             `).join('');
@@ -351,7 +516,7 @@
     function selectSuggestion(partNo) {
         document.getElementById('searchInput').value = partNo;
         document.getElementById('autocompleteList').style.display = 'none';
-        handleSearch();
+        handleSearch(true);
     }
 
     document.addEventListener('click', function(e) {
@@ -360,24 +525,37 @@
         }
     });
 
-    function handleSearch() {
-        const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    function handleSearch(shouldTrack = false) {
+        const rawQuery = document.getElementById('searchInput').value.trim();
+        const query = rawQuery.toLowerCase();
         const inStockOnly = document.getElementById('inStockOnly').checked;
+        const dimQuery = parseDimensionQuery(rawQuery);
+
         const filtered = allData.filter(item => {
             if (inStockOnly && Number(item.s || 0) <= 0) return false;
+            if (!query) return true;
             const matchPart = item.p && item.p.toLowerCase().includes(query);
             const matchDesc = item.d && item.d.toLowerCase().includes(query);
-            return matchPart || matchDesc;
+            const matchDim = dimQuery ? matchDimensionTolerance(item, dimQuery, 0.5) : false;
+            return matchPart || matchDesc || matchDim;
         });
-        renderTable(filtered.slice(0, 20));
+
+        if (shouldTrack && rawQuery.length >= 2) {
+            trackEvent('search_term', { search_term: rawQuery, result_count: filtered.length });
+            if (filtered.length === 0) {
+                trackEvent('no_result_search', { search_term: rawQuery });
+            }
+        }
+
+        renderTable(filtered.slice(0, 20), rawQuery);
     }
 
     function quickSearch(kw, e) {
         document.getElementById('searchInput').value = kw;
         document.getElementById('autocompleteList').style.display = 'none';
         document.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
-        if(e && e.target) e.target.classList.add('active');
-        handleSearch();
+        if (e && e.target) e.target.classList.add('active');
+        handleSearch(true);
     }
 
     function footerNav(action, el) {
@@ -391,15 +569,15 @@
             const tags = document.querySelectorAll('.tag');
             tags.forEach(t => t.classList.remove('active'));
             tags[0].classList.add('active');
-            renderTable(allData.slice(0, 15));
+            renderTable(allData.slice(0, 20), '');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (action === 'cart') {
             toggleModal('cartModal', true);
             renderCart();
-        } else if (action === 'news') {
-            toggleModal('newsModal', true);
-        } else if (action === 'profile') {
-            toggleModal('profileModal', true);
+        } else if (action === 'suffixModal') {
+            toggleModal('suffixModal', true);
+        } else if (action === 'urgentModal') {
+            toggleModal('urgentModal', true);
         }
     }
 
@@ -428,6 +606,7 @@
                 stock: stock
             });
         }
+        trackEvent('add_to_inquiry', { model_name: partNo, in_stock: Number(stock) > 0 });
         updateCartBadge();
         showToast(`已加入詢價車：${partNo}`);
     }
@@ -448,7 +627,7 @@
         const summaryEl = document.getElementById('cartTotalSummary');
         
         if (cart.length === 0) {
-            container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-secondary);">目前購物車尚無品項，請點選品項右側 [+] 加入。</div>`;
+            container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-secondary);">目前詢價單尚無品項，請點選品項右側 [+] 加入。</div>`;
             summaryEl.innerText = '0 項';
             return;
         }
@@ -456,24 +635,22 @@
         const totalItems = cart.length;
         const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
 
-        container.innerHTML = cart.map((item, index) => {
-            return `
-                <div class="cart-item-card">
-                    <div class="cart-item-info">
-                        <h4>${item.partNo}</h4>
-                        <p>${item.desc} | 現有庫存: ${item.stock}</p>
-                    </div>
-                    <div class="cart-item-controls">
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
-                            <input type="text" class="qty-input" value="${item.qty}" readonly>
-                            <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
-                        </div>
-                        <button class="cart-delete-btn" onclick="removeFromCart(${index})">刪除</button>
-                    </div>
+        container.innerHTML = cart.map((item, index) => `
+            <div class="cart-item-card">
+                <div class="cart-item-info">
+                    <h4>${item.partNo}</h4>
+                    <p>${item.desc} | 現有庫存量: ${item.stock}</p>
                 </div>
-            `;
-        }).join('');
+                <div class="cart-item-controls">
+                    <div style="display:flex; align-items:center; gap:4px;">
+                        <button class="qty-btn" onclick="changeQty(${index}, -1)">-</button>
+                        <input type="text" class="qty-input" value="${item.qty}" readonly>
+                        <button class="qty-btn" onclick="changeQty(${index}, 1)">+</button>
+                    </div>
+                    <button class="cart-delete-btn" onclick="removeFromCart(${index})">刪除</button>
+                </div>
+            </div>
+        `).join('');
 
         summaryEl.innerText = `${totalItems} 種品項 / 共 ${totalQty} pcs`;
     }
@@ -508,9 +685,7 @@
         if (isMobile) {
             const oaUrl = `https://line.me/R/oaMessage/${encodedId}/?${encodedMsg}`;
             const fallbackAddFriend = `https://line.me/R/ti/p/${encodedId}`;
-            
             window.location.href = oaUrl;
-
             setTimeout(() => {
                 window.location.href = fallbackAddFriend;
             }, 1200);
@@ -536,16 +711,20 @@
 
     function checkoutOrder() {
         if (cart.length === 0) {
-            alert('購物車目前尚無品項，無法送出訂單！');
+            alert('詢價車目前尚無品項！');
             return;
         }
 
         const now = new Date();
         const timeStr = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const urgency = document.getElementById('inquiryUrgency').value;
+        const note = document.getElementById('inquiryNote').value.trim();
 
         let totalQty = 0;
         let message = `📋【才富軸承 - 線上詢價單】\n`;
         message += `送單時間：${timeStr}\n`;
+        message += `需求方式：${urgency}\n`;
+        if (note) message += `備註資訊：${note}\n`;
         message += `============================\n`;
 
         cart.forEach((item, index) => {
@@ -553,36 +732,50 @@
             message += `${index + 1}. 型號：${item.partNo}\n`;
             message += `   規格：${item.desc}\n`;
             message += `   數量：${item.qty} pcs\n`;
-            message += `   系統庫存：${item.stock}\n\n`;
+            message += `   系統現有庫存量：${item.stock}\n\n`;
         });
 
         message += `============================\n`;
         message += `品項總數：${cart.length} 項 | 需求總數：${totalQty} pcs\n\n`;
         message += `請協助確認現有庫存量與正式報價，感謝！`;
 
+        trackEvent('submit_inquiry', { item_count: cart.length, total_qty: totalQty, urgency: urgency });
         launchLineDirect(message);
 
         cart = [];
+        document.getElementById('inquiryNote').value = '';
         updateCartBadge();
         toggleModal('cartModal', false);
     }
 
     function contactAgentForSearch() {
         const currentInput = document.getElementById('searchInput').value.trim();
-        let text = `您好，我想請才富軸承客服協助查詢尺寸與報價：`;
+        trackEvent('click_line_photo', { source: 'header_agent' });
+        let text = `您好，我想請才富軸承客服協助查詢規格與報價：`;
         if (currentInput) {
             text += `\n【欲查詢型號/尺寸】：${currentInput}`;
         } else {
             text += `\n(我有特殊規格/止推/滾針尺寸需要比對)`;
         }
-        
+        launchLineDirect(text);
+    }
+
+    function launchPhotoInquiry(source = 'unknown') {
+        const currentInput = document.getElementById('searchInput').value.trim();
+        trackEvent('click_line_photo', { source: source });
+        let text = `才富軸承您好，我這邊有機台軸承需要拍照代查：`;
+        if (currentInput) {
+            text += `\n【剛才搜尋關鍵字】：${currentInput}`;
+        }
+        text += `\n(稍後送出軸承端面照片與量測尺寸，請協助報價與確認現貨)`;
         launchLineDirect(text);
     }
 
     function copyToClipboard(text) {
         if (!text) return;
+        trackEvent('copy_model', { model_name: text });
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast(text)).catch(() => fallbackCopy(text));
+            navigator.clipboard.writeText(text).then(() => showToast(`已複製：${text}`)).catch(() => fallbackCopy(text));
         } else {
             fallbackCopy(text);
         }
@@ -597,25 +790,54 @@
         area.select();
         document.execCommand('copy');
         document.body.removeChild(area);
-        showToast(text);
+        showToast(`已複製：${text}`);
     }
 
-    function showToast(text) {
+    function showToast(msg) {
         const toast = document.createElement('div');
         toast.className = 'toast';
-        toast.innerText = `已複製: ${text}`;
+        toast.innerText = msg;
         document.body.appendChild(toast);
         setTimeout(() => toast.remove(), 2000);
     }
 
-    function renderTable(items) {
-        document.getElementById('resultBody').innerHTML = items.map(item => `
+    function renderTable(items, currentQuery = '') {
+        const tbody = document.getElementById('resultBody');
+
+        if (!items || items.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="3" style="padding:0; border:none;">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔍</div>
+                            <h3>查無完全相符的型號或尺寸</h3>
+                            <p>
+                                ${currentQuery ? `搜尋「<b style="color:#f3e5ab;">${currentQuery}</b>」目前無現貨或資料。<br>` : ''}
+                                鋼印磨損、公差微差，或可能是未上架的冷門規格。<br>
+                                直接拍軸承端面或卡尺量測照，專人幫您比對！
+                            </p>
+                            <button class="empty-line-btn" onclick="launchPhotoInquiry('no_result')">
+                                📸 立即拍照傳 LINE 代查
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = items.map(item => `
             <tr>
-                <td class="td-partno" onclick="copyToClipboard('${item.p}')" title="點擊複製">${item.p}</td>
-                <td>${item.d}</td>
+                <td class="brand-badge-cell">
+                    ${getBrandBadgeHTML(item.p, item.d)}
+                </td>
+                <td>
+                    <div class="td-partno" onclick="copyToClipboard('${escAttr(item.p)}')" title="點擊複製">${item.p}</div>
+                    <div class="td-desc">${item.d || '規格待查'}</div>
+                </td>
                 <td style="text-align: right; white-space: nowrap;">
                     <span class="stock-badge ${Number(item.s) <= 0 ? 'stock-zero' : 'stock-ok'}">${item.s || 0}</span>
-                    <button class="add-row-cart-btn" onclick="addToCartFromTable('${item.p}', '${item.d}', '${item.s || 0}')" title="加入詢價清單">＋</button>
+                    <button class="add-row-cart-btn" onclick="addToCartFromTable('${escAttr(item.p)}', '${escAttr(item.d)}', '${escAttr(item.s || 0)}')" title="加入詢價清單">＋</button>
                 </td>
             </tr>
         `).join('');
